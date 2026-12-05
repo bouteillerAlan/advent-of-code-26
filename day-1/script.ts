@@ -18,10 +18,25 @@ dataSplit.forEach((id: string) => {
   }
 });
 
-const top: Array<string> = new Array(3).fill("1");
+const top: Array<string> = [];
 
 Object.keys(dict).forEach((key: string) => {
-  
+  if (top.length < 3) {
+    top.push(key);
+  } else {
+    for (let i = 0; i < top.length; i++) {
+      const t = top[i];
+      if (t) {
+        const dt = dict[t];
+        if (dt && dict[key]) {
+          if (dt < dict[key]) {
+            top[i] = key;
+            break;
+          }
+        }
+      }
+    }
+  }
 })
 
 let result = 1;
