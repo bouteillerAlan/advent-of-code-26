@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const filePath = path.join(import.meta.dirname, "./input");
+const filePath = path.join(import.meta.dirname, "./input.bak");
 const datas: string = await readFile(filePath, "utf-8");
 
 const dict: Record<string, number> = {};
@@ -18,34 +18,28 @@ dataSplit.forEach((id: string) => {
   }
 });
 
-const top: Array<string> = [];
+console.log(dataSplit);
+console.log(dict);
 
-Object.keys(dict).forEach((key: string) => {
-  if (top.length < 3) {
-    top.push(key);
-  } else {
-    for (let i = 0; i < top.length; i++) {
-      const t = top[i];
-      if (t) {
-        const dt = dict[t];
-        if (dt && dict[key]) {
-          if (dt < dict[key]) {
-            top[i] = key;
-            break;
-          }
-        }
-      }
-    }
+const sorted = Object.keys(dict).sort((a, b) => {
+  if (dict[a] && dict[b]) {
+    return dict[b] - dict[a];
   }
-})
+  return 0;
+});
+
+console.log(sorted);
 
 let result = 1;
-top.forEach((t: string) => {
-  if (dict[t]) {
-    result = result * Number.parseInt(t, 10);
-  }
-})
 
-console.log(dict);
-console.log(top);
+for (let i = 0; i < new Array(3).length; i++) {
+  const v = sorted[i];
+  console.log(v);
+  
+  if (v) {
+    result = Number.parseInt(v, 10) * result;
+  }
+}
+
 console.log(result);
+
