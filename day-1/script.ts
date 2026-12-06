@@ -28,18 +28,31 @@ const sorted = Object.keys(dict).sort((a, b) => {
   return 0;
 });
 
-console.log(sorted);
-
 let result = 1;
 
 for (let i = 0; i < new Array(3).length; i++) {
   const v = sorted[i];
-  console.log(v);
-  
   if (v) {
     result = Number.parseInt(v, 10) * result;
   }
 }
 
-console.log(result);
+console.log(`result: ${result}`);
 
+const bsorted = Object.keys(dict).sort((a, b) => {
+  if (dict[a] && dict[b]) {
+    return dict[a] - dict[b];
+  }
+  return 0;
+});
+
+let bresult = 1;
+
+for (let i = 0; i < new Array(3).length; i++) {
+  const v = bsorted[i];
+  if (v) {
+    bresult = Number.parseInt(v, 10) * bresult;
+  }
+}
+
+console.log(`bresult: ${bresult}`);
