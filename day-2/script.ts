@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const filePath = path.join(import.meta.dirname, "./input");
+const filePath = path.join(import.meta.dirname, "./input.real");
 const data: string = await readFile(filePath, "utf-8");
 const instructions = data.split("");
 const mapPattern = "roygbv";
@@ -14,27 +14,31 @@ console.log({instructions, emplacements});
 
 const debug = [];
 
+// keep buf outside the loop luke
+let patternInc = 0;
+let totalStep = 0;
+
 for (let i = 0; i < instructions.length; i++) {
   const step = instructions[i];
 
+  // if (step === "r") continue; // skip already "stepped" first r
+
   if (step) {
-    let patternInc = 0;
-    let totalStep = 0;
     let go = true;
 
-    console.log({
-      patternInc,
-      totalStep,
-      go
-    });
+    // we should also exit if the value of the step doesn't exist on the pattern
+    if (!emplacements.includes(step)) {
+      go = false;
+    }
 
     while (go) {
       patternInc += 1;
       totalStep += 1;
 
       console.log({
-        s: step,
-        e: emplacements[patternInc]
+        step: step,
+        empl: emplacements[patternInc],
+        tots: totalStep
       });
 
       if (patternInc === mapPattern.length) { // restart the pattern
@@ -45,10 +49,6 @@ for (let i = 0; i < instructions.length; i++) {
         go = false;
       }
 
-      // we should also exit if the value of the step doesn't exist on the pattern
-      if (!emplacements.includes(step)) {
-        go = false;
-      }
     }
 
     debug.push(totalStep);
@@ -58,7 +58,7 @@ for (let i = 0; i < instructions.length; i++) {
 
 console.log(debug);
 
-let result = 1;
+let result = 0;
 for (let i = 0; i < debug.length; i++) {
   const d = debug[i];
   if (d) {
