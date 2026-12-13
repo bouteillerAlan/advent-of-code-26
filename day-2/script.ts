@@ -7,6 +7,21 @@ const instructions = data.split("");
 const mapPattern = "roygbv";
 const emplacements = mapPattern.split("");
 
+// the pattern sorted by weight for the part 2
+// it's oygbvr, the same has part 1 but r is last because
+// it's the farthest since we start a "r"
+//
+// yes I lost time and the solution is just to write the right string in mapPattern
+// but hey I have fun, right ? right ... ?
+const instSorted: Array<string> = instructions;
+instSorted.sort((a, b) => {
+  if (a === b) return 0;
+  if (a === "r") return -1;
+  if (b === "r") return 1;
+  return mapPattern.indexOf(b) - mapPattern.indexOf(a);
+});
+console.log(instSorted);
+
 console.log({instructions, emplacements});
 
 // note: first move is always r, so we start at position 0
@@ -67,4 +82,3 @@ for (let i = 0; i < debug.length; i++) {
 }
 
 console.log(`result is: ${result}`);
-
