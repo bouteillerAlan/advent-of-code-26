@@ -40,6 +40,10 @@ for (let i = 0; i < lines.length; i++) {
         // hey it's a tree!
         secondTree = inc;
         console.log(firstTree, secondTree);
+
+        // so here we need to get the space between 1 and 2 (x)
+        // then check if (x)1 line below we have a tree and if yes if (x)2 we also have a tree
+        // if yes this is a square!
       }
     }
   }
