@@ -14,9 +14,33 @@ for (let i = 0; i < lines.length; i++) {
 
   if (line) {
     for (let y = 0; y < line.length; y++) {
-      const e = line[y];
-      if (e === tree) console.log("t");
-      if (e === dirt) console.log("d");
+      const elem = line[y];
+
+      if (elem !== tree) {
+        continue; // don't care about dirt
+      }
+
+      if (y === line.length - 1) {
+        continue; // todo: maybe buggy? - only the last element is a tree ?
+      }
+
+      // so here we have a 🌲
+      const firstTree = y;
+
+      // which next one is also a tree ?
+      let inc = y; // current position
+      while (inc !== line.length) {
+        inc += 1; // we inc a the start this is why we don't do +1 on inc
+        let secondTree = -1;
+
+        if (line[inc] !== tree) { // not a tree :c
+          continue;
+        }
+
+        // hey it's a tree!
+        secondTree = inc;
+        console.log(firstTree, secondTree);
+      }
     }
   }
 }
