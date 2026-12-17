@@ -1,6 +1,29 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+
+// when i found a tree
+// i check below line and stop when i found another tree
+// i store the difference between the two column position
+// and continue checking the same line and below
+// when i found another tree I check if
+//
+// ? > if either the number of line or the number of column is equal
+// ....#.. > 0, 4
+// .......
+// #...... > 2, 0
+// .......
+// ......# > 4, 6
+// .......
+// ..#.... > 6, 2
+//
+// ..#.. > 0,2
+// .....
+// #...# > 2,0  2,4
+// .....
+// ..#.. > 4,2
+
+
 export async function treeOrNotTree(fileName?:string, input?:string, log?:false): Promise<number> {
   let data: string | null = null;
   if (fileName) {
@@ -39,9 +62,23 @@ export async function treeOrNotTree(fileName?:string, input?:string, log?:false)
           continue; // todo: maybe buggy? - only the last element is a tree ?
         }
 
-        // so here we have a 🌲
+        // so here we have a 🌲 "y" is the column "i" is the line
         const firstTree: number = y;
 
+        // rotated square situation
+        let rotatedSecondTree = -1;
+        const possibleNextCorner = lines[y];
+        if (possibleNextCorner && possibleNextCorner.trim()) {
+          for (let ri = 0; ri < possibleNextCorner.length; ri++) {
+            const elem = possibleNextCorner[ri];
+            if (elem === tree) {
+              rotatedSecondTree = ri;
+            }
+          }
+        }
+
+
+        // square on the same line situtation
         // which next one is also a tree ?
         let inc = y; // current position
         while (inc !== line.length) {
