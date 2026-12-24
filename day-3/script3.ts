@@ -45,7 +45,6 @@ export async function treeOrNotTreeThree(fileName?:string, input?:string, log?:f
         const candidaLine = lines[candidaLineIdx];
         console.log("candidaLine", candidaLine);
         if (!candidaLine) continue;
-        if (currentPosition.c + 1 > candidaLine.length) continue; // oob
         console.log("currentPosition.c + 1", currentPosition.c + 1);
 
         const startIdx = currentPosition.l === candidaLineIdx ? currentPosition.c + 1 : 0; // skip the already checked col for the current line only
@@ -58,62 +57,47 @@ export async function treeOrNotTreeThree(fileName?:string, input?:string, log?:f
           const candidaPosition = { l: candidaLineIdx, c: candidaColIdx, v: candidaLine[candidaColIdx] };
           console.log("candidaPosition", candidaPosition);
 
-          // so there we have two tree
-          // and we need the space between them to try to find a 3 and 4
-          // space seem to be away col to col space even if the 1 and 2 are
-          // not on the same line
-          // 2 can be before or after 1 so we need to "positive" the result
-          let space = -1;
-          const positionTwo = Math.abs(candidaPosition.c - currentPosition.c);
-          space = positionTwo;
-          if (space < 0) continue;
-          console.log("space is", space);
+          // we skip the col that is behind the first square to count only one time each square
+          if (candidaPosition.c <= currentPosition.c) continue;
 
-          // so now we have the spacing, and the position of the first two corner
-          // to find the 3 one we need to start from the line of the 1 corner since
-          // the spacing is from there (corner 3 is below 1 and the 4 below the 2)
-          const targetLineIdx = currentPosition.l + space;
-          console.log("targetLineidx", currentPosition.l, space);
-          console.log("targetLineidx", targetLineIdx);
+          // so there we have two trees
+          // we need to keep both spacings to handle squares that are rotated
+          // we dont use abs value 'cause if we do so we got the wrong rotation
+          const lineSpace = candidaPosition.l - currentPosition.l;
+          const colSpace = candidaPosition.c - currentPosition.c;
 
-          // I can loop over that line but we have - in theory - all the data
-          // to target precisely the position
-          //
-          // or (it seem to be an error) I can loop over each characters of the
-          // targeted line and try to find the replica of the position 1 and 2 since
-          // it seem to be the same in any case for 3 and 4
+          // rotate the spacing: move down by colSpace and left by lineSpace
+          // apply that same move to corners 1 and 2 to find corners 3 and 4
+          const maybeThree = {
+            l: currentPosition.l + colSpace,
+            c: currentPosition.c - lineSpace,
+            v: "*"
+          };
 
-          const targetLine = lines[targetLineIdx];
-          if (!targetLine) continue;
-          console.log("target line", targetLine);
+          const maybeFourth = {
+            l: candidaPosition.l + colSpace,
+            c: candidaPosition.c - lineSpace,
+            v: "*"
+          };
 
-          for (let idx = 0; idx < targetLine.length; idx++) {
-            const elem = targetLine[idx];
-            if (!elem || elem !== tree) continue;
+          const maybeThreeLine = lines[maybeThree.l];
+          if (!maybeThreeLine) continue;
 
-            console.log("found a tree", elem);
-            const maybeThree = { l: targetLineIdx, c: idx, v: elem };
+          const maybeThreeVal = maybeThreeLine[maybeThree.c];
+          if (maybeThreeVal !== tree) continue;
+          maybeThree.v = maybeThreeVal;
 
-            let maybeFourth = {
-              l: maybeThree.l + Math.abs(currentPosition.l - candidaPosition.l), // same spaced has 1 and 2
-              c: maybeThree.c + space,
-              v: "*"
-            };
+          const maybeFourthLine = lines[maybeFourth.l];
+          if (!maybeFourthLine) continue;
 
-            if (maybeFourth.l > lines.length) continue; // lines oob
+          const maybeFourthVal = maybeFourthLine[maybeFourth.c];
+          if (maybeFourthVal !== tree) continue;
+          maybeFourth.v = maybeFourthVal;
 
-            const maybeFourthLine = lines[maybeFourth.l];
-            if (!maybeFourthLine) continue;
+          console.log("maybeThree", maybeThree);
+          console.log("maybeFourth", maybeFourth);
 
-            const maybeFourthVal = maybeFourthLine[maybeFourth.c];
-            if (maybeFourthVal !== tree) continue;
-            maybeFourth.v = maybeFourthVal;
-
-            console.log("maybeThree", maybeThree);
-            console.log("maybeFourth", maybeFourth);
-
-            total += 1;
-          }
+          total += 1;
         }
       }
     }
@@ -136,3 +120,6 @@ export async function treeOrNotTreeThree(fileName?:string, input?:string, log?:f
 ...#.`].forEach(async (element) => {
     await treeOrNotTreeThree(undefined, element);
   });
+
+const x = await treeOrNotTreeThree("./input", undefined);
+console.log(`x ${x}`);
